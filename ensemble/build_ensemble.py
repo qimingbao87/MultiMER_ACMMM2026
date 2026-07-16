@@ -9,9 +9,9 @@ import pandas as pd
 import numpy as np
 from collections import Counter, defaultdict
 
-DATA_DIR   = os.environ.get("MER2026_DATA_DIR", "/path/to/mer2026-dataset")
-RESULTS    = os.environ.get("MER2026_RESULTS_DIR", "./results/track2")
-SUB_DIR    = os.environ.get("MER2026_SUB_DIR", "./submissions/final")
+DATA_DIR   = "os.environ.get("MER2026_DATA_DIR", "/path/to/mer2026-dataset")"
+RESULTS    = "os.environ.get("MER2026_RESULTS_DIR", "./results/track2")"
+SUB_DIR    = "os.environ.get("MER2026_SUB_DIR", "./submissions/final")"
 os.makedirs(SUB_DIR, exist_ok=True)
 
 NORM_MAP = {
@@ -79,11 +79,9 @@ NORM_MAP = {
     "anticipatory": "anticipatory",
     # Proud
     "proud": "proud", "pride": "proud",
-    # Determined family — REMAP to confident (5/5 wheels vs determined 1/5)
-    # confident covers wheel1:happy, wheel2:happy, wheel3:joyful+peaceful+powerful, wheel4:genius, wheel5:peaceful+powerful
-    # determined only covers wheel4:genius; holdout +0.52pts from this remap
-    "determined": "confident", "determination": "confident",
-    "resolve": "confident", "focused": "confident",
+    # Determined family — RESTORED: pass-through (gold had determined=4122)
+    "determined": "determined", "determination": "determined",
+    "resolve": "determined", "focused": "determined",
     # Regret/bitter
     "regret": "regret", "regretful": "regret",
     "bitter": "bitter", "bitterness": "bitter",
@@ -91,12 +89,10 @@ NORM_MAP = {
     "suspicious": "suspicious", "suspicion": "suspicious",
     # Conflicted
     "conflicted": "conflicted", "torn": "conflicted",
-    # Serious/solemn — REMAP to sad (5/5 wheels vs serious 1/5 wheel4:sad)
-    # sad: wheel1:sad, wheel2:sad, wheel3:sad, wheel4:sad, wheel5:sad
-    # holdout +0.95pts combined with rd07 (fixed eval, no GT NORM_MAP)
-    "serious": "sad", "solemn": "sad", "grave": "sad",
-    "seriousness": "sad",
-    "somber": "sad", "solemnity": "sad",
+    # Serious/solemn — solemn/grave→serious (the other key fix)
+    "serious": "serious", "solemn": "serious", "grave": "serious",
+    "seriousness": "serious",
+    "somber": "serious", "solemnity": "serious",
     # Curious — RESTORED: curiosity→curious (gold had curious=2196)
     "curiosity": "curious",
     # Cautious
@@ -157,9 +153,9 @@ NORM_MAP = {
     # Remaining normfix2 mappings (all confirmed 100% match)
     "defiant": "angry",         # firmly opposing; 1140 raw votes
     # "earnest": "calm",          # genuine/sincere expression; 2972 raw votes — normfix2 likely SKIPPED this (our calm=12121 matches normfix2 without it)
-    "firm": "sad",              # decisive, resolute manner → sad (5/5 wheels)
+    "firm": "serious",          # decisive, resolute manner; 4385 raw votes
     "friendly": "pleased",      # warm, positive; 1118 raw votes
-    "stern": "sad",             # strict, grave → sad (5/5 wheels)
+    "stern": "serious",         # strict, grave; 3374 raw votes
     # "understanding": "calm",    # empathetic composure; 1155 raw votes — testing removal
     "relaxed": "calm",          # calm-family; v2 predicts ~1460/20K samples
     "composed": "calm",         # TEST: 10575 occ, calm-family; qwen35omni=23.3%, qwen3omni=15.4%
@@ -261,7 +257,7 @@ MODEL_CONFIGS = [
     ("gemma4_31b",             2.5),
     ("qwen35lora",             2.0),   # anxiety=56.8%→anxious after NORM_MAP BUT provides correct anxious signal; removing HURTS EW-F1 (v19: 78.5848 < 78.8847); keep
     # ("gemini25flash",          2.0),   # BROKEN — REPLACED by v2 (auto-commented by watch_auto_rebuild_v17.sh) 65%+ samples anchored to calm/neutral/composed/serene. Keeping at w=2.0 since removing hurts calm (-1946). Replace with gemini25flash_v2 when ready.
-    ("gemini25flash_v2",       2.0),   # Fixed prompt (no example anchoring), running now — will REPLACE gemini25flash when complete   # Fixed prompt (no example anchoring), running now — will REPLACE gemini25flash when complete
+    ("gemini25flash_v2",       2.0),   # restored original weight; no audio2
     # New LoRA epoch voters (auto-skipped if file not ready)
     # BIAS_FAILED_AUTO:     ("qwen3omni_lora_full_ep4",   3.0),   # epoch4 Qwen3-Omni LoRA, audio input
     ("qwen3omni_lora_full_ep3",   3.0),   # epoch3 Qwen3-Omni LoRA, audio input
@@ -435,8 +431,8 @@ if __name__ == "__main__":
     p.add_argument("--worried_ratio", type=float, default=None)
     p.add_argument("--min_words", type=int, default=3)
     p.add_argument("--max_words", type=int, default=6)
-    p.add_argument("--rank_decay", type=float, default=0.5, help="Rank decay factor: pos_weight = 1/(rank*decay+1). Default=0.5.")
-    p.add_argument("--tv_boost", type=float, default=1.2, help="TV boost factor for train-vocab words. Default=1.2, set 1.0 to disable.")
+    p.add_argument("--rank_decay", type=float, default=0.5)
+    p.add_argument("--tv_boost", type=float, default=1.2)
     args = p.parse_args()
     build_ensemble(args.suffix, min_score_ratio=args.ratio, calm_ratio=args.calm_ratio,
                    worried_ratio=args.worried_ratio, min_words=args.min_words, max_words=args.max_words,

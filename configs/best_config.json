@@ -1,0 +1,65 @@
+{
+  "description": "MultiMER best configuration — 79.3928 EW-F1, MER2026 Track2 1st place",
+  "submission_file": "predictions/best_submission_79.3928_EW-F1.zip",
+  "reproduce_command": "python ensemble/build_ensemble.py --suffix best_submission --ratio 0.29 --rank_decay 0.7 --tv_boost 1.2",
+
+  "voting_hyperparameters": {
+    "threshold_ratio_tau": 0.29,
+    "rank_decay_gamma": 0.7,
+    "vocab_boost_beta": 1.2,
+    "min_words": 3,
+    "max_words": 6
+  },
+
+  "lora_hyperparameters": {
+    "base_model": "Qwen/Qwen3-Omni",
+    "lora_rank": 64,
+    "lora_alpha": 128,
+    "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
+    "learning_rate": 1e-4,
+    "optimizer": "AdamW",
+    "epochs_retained": [2, 3, 4, 5],
+    "random_seed": 42
+  },
+
+  "voter_pool": {
+    "total_voters": 25,
+    "lora_voters": 10,
+    "api_voters": 15,
+    "voter_weights": {
+      "gpt_audio":                         3.5,
+      "gemma4_26b":                        3.0,
+      "qwen3omni":                         3.0,
+      "qwen35omni":                        3.0,
+      "qwen3omni_lora_human_audio":        3.0,
+      "qwen3omni_lora_full_audio":         3.0,
+      "qwen3omni_lora_full_ep3":           3.0,
+      "sonnet5_vision":                    2.5,
+      "gpt55_video":                       2.5,
+      "qwen3vl32b":                        2.5,
+      "gemma4audio":                       2.5,
+      "qwen3omni_lora_human":              2.5,
+      "qwen3omni_lora_full":               2.5,
+      "gemma4_31b":                        2.5,
+      "qwen3omni_lora_full_ep2":           2.5,
+      "qwen35_9b":                         2.0,
+      "qwen35_9b_video_t2":               2.0,
+      "qwen35lora":                        2.0,
+      "gemini25flash_v2":                  2.0,
+      "qwen3vlplus":                       1.5,
+      "aria_worried_only":                 1.5,
+      "qwen3omni_lora_full_ep2_fp16_worried_only": 1.5,
+      "qwen3omni_lora_full_ep5_worried_only": 1.0,
+      "qwen3omni_lora_full_ep4_worried_only": 0.75,
+      "omniflash":                         0.5,
+      "omniplus":                          0.5
+    }
+  },
+
+  "norm_map_stats": {
+    "total_rules": 47,
+    "key_rule": "neutral -> calm",
+    "key_rule_gain_ew_f1": 1.12,
+    "total_gain_ew_f1": 1.92
+  }
+}

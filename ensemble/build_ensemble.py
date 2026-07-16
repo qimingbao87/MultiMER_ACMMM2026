@@ -194,11 +194,9 @@ def load_train_vocab():
         vocab = Counter()
         for row in df['openset']:
             for w in str(row).split(','):
-                w = w.strip().lower()
+                w = normalize(w.strip())
                 if w:
-                    w = normalize_raw(w)
-                    if w:
-                        vocab[w] += 1
+                    vocab[w] += 1
         return vocab
     except:
         return Counter()
@@ -219,7 +217,8 @@ def normalize(word):
     if ' ' in w:
         return None
     if w in NORM_MAP:
-        return NORM_MAP[w]
+        mapped = NORM_MAP[w]
+        return NORM_MAP.get(mapped, mapped)  # one extra hop for chained entries (e.g. wistful→melancholic→sad)
     w_clean = re.sub(r'[^a-z_-]', '', w)
     if not w_clean:
         return None
@@ -239,10 +238,13 @@ def normalize(word):
 
 def parse_emotions(text):
     text = str(text).strip().lower()
-    for ep in ERROR_PHRASES:
-        if ep in text:
-            return []
-    words = [normalize(w) for w in text.split(',')]
+    words_raw = [w.strip() for w in text.split(',')]
+    # Check error phrases against individual tokens (not full text, to avoid "terror" matching "error")
+    for w in words_raw:
+        for ep in ERROR_PHRASES:
+            if w == ep:
+                return []
+    words = [normalize(w) for w in words_raw]
     return [w for w in words if w]
 
 
@@ -313,20 +315,18 @@ def build_ensemble(out_suffix, min_score_ratio=0.29, max_words=6, min_words=3,
             worried_threshold = best_score * worried_ratio
             top_words = []
             for word, score in sorted_words:
+                if len(top_words) >= max_words:
+                    break
                 if word == "calm":
                     effective_threshold = calm_threshold
-                elif word in ("worried", "worry"):
+                elif word == "worried":
                     effective_threshold = worried_threshold
                 else:
                     effective_threshold = threshold
-                if len(top_words) < min_words:
+                if len(top_words) < min_words or score >= effective_threshold:
                     top_words.append(word)
-                elif score >= effective_threshold and len(top_words) < max_words:
-                    top_words.append(word)
-                else:
-                    break
         else:
-            top_words = ["neutral"]
+            top_words = ["calm"]
 
         results.append({"name": name, "openset": ",".join(top_words)})
 

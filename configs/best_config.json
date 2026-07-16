@@ -23,9 +23,9 @@
   },
 
   "voter_pool": {
-    "total_voters": 25,
+    "total_voters": 26,
     "lora_voters": 10,
-    "api_voters": 15,
+    "api_voters": 16,
     "voter_weights": {
       "gpt_audio":                         3.5,
       "gemma4_26b":                        3.0,

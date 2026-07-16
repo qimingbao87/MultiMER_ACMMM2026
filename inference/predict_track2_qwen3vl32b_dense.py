@@ -13,7 +13,7 @@ DATA_DIR   = "/path/to/mer2026-dataset"
 VIDEO_ROOT = "/path/to/mer2026-dataset-process/video/track1_track2_candidate/video"
 OUT_DIR    = "./results/track2"
 VAL_DIR    = "./track2/pseudo_val"
-MODEL_ID   = "/home/qbao775/.cache/huggingface/hub/models--Qwen--Qwen3-VL-32B-Instruct/snapshots/0cfaf48183f594c314753d30a4c4974bc75f3ccb"
+MODEL_ID   = os.environ.get("QWEN3VL_MODEL_PATH", "Qwen/Qwen3-VL-32B-Instruct")
 
 SYSTEM = (
     "You are an expert in fine-grained multimodal emotion recognition. "
@@ -64,7 +64,7 @@ def clean_output(text):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--gpu",      type=int, default=5)
-    p.add_argument("--suffix",   default="qwen3vl_32b_dense")
+    p.add_argument("--suffix",   default="qwen3vl32b")
     p.add_argument("--holdout",  action="store_true")
     p.add_argument("--n_frames", type=int, default=8)
     args = p.parse_args()

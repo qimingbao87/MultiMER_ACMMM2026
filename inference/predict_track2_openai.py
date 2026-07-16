@@ -83,9 +83,9 @@ def run(max_workers=8, resume=True, model='gpt-5.5', out_suffix=''):
                 fout.write(json.dumps({'name': name, 'prediction': pred}) + '\n')
                 fout.flush()
 
-    df_cand['prediction'] = df_cand['name'].map(done).fillna('neutral')
+    df_cand['openset'] = df_cand['name'].map(done).fillna('calm')
     out_csv = f'{OUTPUT_DIR}/answer{suffix}.csv'
-    df_cand[['name', 'prediction']].to_csv(out_csv, index=False)
+    df_cand[['name', 'openset']].to_csv(out_csv, index=False)
     print(f'Saved {len(df_cand)} → {out_csv}')
 
     import zipfile

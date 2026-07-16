@@ -13,11 +13,10 @@ from tqdm import tqdm
 DATA_DIR   = "/path/to/mer2026-dataset"
 VIDEO_ROOT = "/path/to/mer2026-dataset-process/video/track1_track2_candidate/video"
 OUT_DIR    = "./results/track2"
-OUT_PATH   = f"{OUT_DIR}/predictions_gemini25flash.jsonl"
+OUT_PATH   = f"{OUT_DIR}/predictions_gemini25flash_v2.jsonl"
 
 API_KEY = os.environ.get("GEMINI_API_KEY", "")
 MODEL   = "models/gemini-2.5-flash"
-API_URL = f"https://generativelanguage.googleapis.com/v1beta/{MODEL}:generateContent?key={API_KEY}"
 
 WORKERS = 8
 RETRY   = 3
@@ -70,6 +69,7 @@ def clean_output(text):
 
 
 def infer_one(name, subtitle, frames_b64):
+    api_url = f"https://generativelanguage.googleapis.com/v1beta/{MODEL}:generateContent?key={API_KEY}"
     prompt = PROMPT_TPLT.format(subtitle=subtitle[:300])
     parts = [{"inlineData": {"mimeType": "image/jpeg", "data": b64}} for b64 in frames_b64]
     parts.append({"text": prompt})
@@ -82,7 +82,7 @@ def infer_one(name, subtitle, frames_b64):
     for attempt in range(RETRY):
         try:
             req = urllib.request.Request(
-                API_URL, data=data_bytes,
+                api_url, data=data_bytes,
                 headers={"Content-Type": "application/json"}
             )
             resp = urllib.request.urlopen(req, timeout=90)
@@ -147,10 +147,7 @@ def main():
     calm    = words_flat.count("calm") / total_w
     print(f"Bias: anxious={anxious*100:.1f}% curious={curious*100:.1f}% calm={calm*100:.1f}%", flush=True)
     if anxious > 0.15 or curious > 0.15:
-        print("BIAS FAIL!", flush=True)
-        for n, p in bias_results:
-            fout.write(json.dumps({"name": n, "prediction": p}) + "\n")
-        fout.flush()
+        print("BIAS FAIL! Aborting — not writing biased predictions to output.", flush=True)
         fout.close()
         return
 

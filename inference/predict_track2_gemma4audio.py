@@ -13,7 +13,7 @@ DATA_DIR   = "/path/to/mer2026-dataset"
 AUDIO_DIR  = "/path/to/mer2026-dataset-process/audio"
 OUT_DIR    = "./results/track2"
 VAL_DIR    = "./track2/pseudo_val"
-MODEL_PATH = "/home/qbao775/.cache/huggingface/hub/models--google--gemma-4-12b-it/snapshots/5926caa4ec0cac5cbfadaf4077420520de1d5205"
+MODEL_PATH = os.environ.get("GEMMA4_MODEL_PATH", "google/gemma-4-12b-it")
 
 SYSTEM = (
     "You are an expert in fine-grained emotion recognition. "

@@ -25,7 +25,7 @@ AUDIO_DIR = "/path/to/mer2026-dataset-process/audio"
 OUT_DIR   = "./track2/train_extract"
 VAL_DIR   = "./track2/pseudo_val"
 WHEEL_NPZ = "./MERTools/MER2026/MER2026_Track2/emotion_wheel/wheel_mapping.npz"
-MODEL_ID  = "/home/qbao775/.cache/huggingface/hub/models--Qwen--Qwen3-Omni-30B-A3B-Instruct/snapshots/26291f793822fb6be9555850f06dfe95f2d7e695"
+MODEL_ID  = os.environ.get("QWEN3_OMNI_MODEL_PATH", "Qwen/Qwen3-Omni-30B-A3B-Instruct")
 
 GRAD_ACCUM   = 8
 LR           = 5e-5

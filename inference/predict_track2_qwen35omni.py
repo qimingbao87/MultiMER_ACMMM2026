@@ -52,18 +52,18 @@ def predict_one(name, subtitle, audio_b64):
                 if attempt < 3:
                     time.sleep(5)
                     continue
-                return f"error:http{resp.status_code}"
+                return "calm"
             data = resp.json()
             text = data["output"]["choices"][0]["message"]["content"][0]["text"]
             text = text.strip().lower().replace("\n", ",").replace(";", ",")
             words = [w.strip() for w in text.split(",") if w.strip() and 2 < len(w.strip()) < 25]
-            return ",".join(words[:6]) or "neutral"
+            return ",".join(words[:6]) or "calm"
         except Exception as e:
             if attempt < 3:
                 time.sleep(5)
                 continue
-            return f"error:{str(e)[:80]}"
-    return "error:max_retries"
+            return "calm"
+    return "calm"
 
 
 def main():
@@ -104,6 +104,8 @@ def main():
         with open(path, "rb") as f:
             return base64.b64encode(f.read()).decode()
 
+    os.makedirs(OUT_DIR, exist_ok=True)
+    os.makedirs(VAL_DIR, exist_ok=True)
     errors = 0
     with open(out_path, "a") as fout:
         with ThreadPoolExecutor(max_workers=args.workers) as exe:

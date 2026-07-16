@@ -15,7 +15,7 @@ SUB_DIR  = os.environ.get("MER2026_SUB_DIR", "./submissions/final")
 os.makedirs(SUB_DIR, exist_ok=True)
 
 # ---------------------------------------------------------------------------
-# NORM_MAP: 47 vocabulary normalization rules mapping OOV model outputs to
+# NORM_MAP: 211 vocabulary normalization rules mapping OOV model outputs to
 # evaluation-compatible synonyms. Key rule: neutral→calm (+1.12 EW-F1).
 # ---------------------------------------------------------------------------
 NORM_MAP = {
@@ -149,7 +149,7 @@ NORM_MAP = {
 }
 
 # ---------------------------------------------------------------------------
-# Voter pool: 25 models with ensemble weights.
+# Voter pool: 26 models with ensemble weights (16 API + 10 LoRA).
 # LoRA voters: Qwen3-Omni fine-tuned checkpoints (ep2–ep5, various variants).
 # API voters: commercial multimodal LLMs.
 # ---------------------------------------------------------------------------
@@ -223,13 +223,16 @@ def normalize(word):
     if not w_clean:
         return None
     if w_clean in NORM_MAP:
-        return NORM_MAP[w_clean]
+        mapped = NORM_MAP[w_clean]
+        return NORM_MAP.get(mapped, mapped)
     w_under = w_clean.replace('-', '_')
     if w_under in NORM_MAP:
-        return NORM_MAP[w_under]
+        mapped = NORM_MAP[w_under]
+        return NORM_MAP.get(mapped, mapped)
     w_nohyph = w_clean.replace('-', '')
     if w_nohyph in NORM_MAP:
-        return NORM_MAP[w_nohyph]
+        mapped = NORM_MAP[w_nohyph]
+        return NORM_MAP.get(mapped, mapped)
     result = w_under
     if len(result) < 2 or len(result) > 20:
         return None

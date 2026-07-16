@@ -152,10 +152,13 @@ def main():
 
             except Exception as e:
                 errors += 1
-                pred = "neutral"
+                pred = "calm"
                 if errors <= 3:
                     import traceback; traceback.print_exc()
                 print(f"Error {name}: {e}", flush=True)
+                fout.write(json.dumps({"name": name, "prediction": pred, "status": "error"}) + "\n")
+                fout.flush()
+                continue
 
             fout.write(json.dumps({"name": name, "prediction": pred, "status": "ok"}) + "\n")
             fout.flush()

@@ -18,9 +18,9 @@ import numpy as np
 import pandas as pd
 from collections import Counter, defaultdict
 
-DATA_DIR  = "/data/qbao775/ACMMM2026/dataset/mer2026-dataset"
-VAL_DIR   = "/data/qbao775/ACMMM2026/track2/pseudo_val"
-WHEEL_NPZ = "/data/qbao775/ACMMM2026/MERTools/MER2026/MER2026_Track2/emotion_wheel/wheel_mapping.npz"
+DATA_DIR  = os.environ.get("MER2026_DATA_DIR",  "/path/to/mer2026-dataset")
+VAL_DIR   = os.environ.get("MER2026_VAL_DIR",   "./track2/pseudo_val")
+WHEEL_NPZ = os.environ.get("MER2026_WHEEL_NPZ", "./MERTools/MER2026/MER2026_Track2/emotion_wheel/wheel_mapping.npz")
 
 # ── Official wheel-F1 scorer (mirrors MER2026_Track2/evaluation.py) ───────────
 def load_wheel():
@@ -31,7 +31,11 @@ def load_wheel():
     schemes  = [wm_whole[k]["level1"] for k in sorted(wm_whole)]
     return fmt_map, raw_map, schemes
 
-FMT_MAP, RAW_MAP, SCHEMES = load_wheel()
+try:
+    FMT_MAP, RAW_MAP, SCHEMES = load_wheel()
+except Exception as e:
+    print(f"WARNING: could not load wheel mapping ({e}). Set MER2026_WHEEL_NPZ env var.")
+    FMT_MAP, RAW_MAP, SCHEMES = {}, {}, []
 
 def _backward(label, wheel_map):
     """Map a predicted word to a wheel L1 category, or '' if unmappable."""
@@ -76,44 +80,10 @@ def eval_predictions(pred_dict, gt_dict):
             f1s.append(f1)
     return np.mean(f1s) * 100 if f1s else 0.0
 
-# ── Normalization (mirrors build_ensemble_v3.py) ──────────────────────────────
-NORM_MAP = {
-    "anger": "angry", "furious": "angry", "infuriated": "angry",
-    "irate": "angry", "outraged": "angry", "enraged": "angry",
-    "sadness": "sad", "sorrow": "sad", "sorrowful": "sad",
-    "anxiety": "anxious", "fearful": "fearful", "fear": "fearful",
-    "afraid": "fearful", "terrified": "terrified", "terror": "terrified",
-    "surprised": "surprised", "astonished": "astonished",
-    "astonishment": "astonished", "shocked": "shocked", "shock": "shocked",
-    "disgust": "disgusted", "disgusting": "disgusted",
-    "contempt": "contemptuous",
-    "happy": "happy", "happiness": "happy", "joyful": "joyful",
-    "joy": "joyful", "elated": "elated", "ecstatic": "ecstatic",
-    "calm": "calm", "peaceful": "peaceful", "serene": "serene",
-    "guilty": "guilty", "guilt": "guilty", "remorseful": "remorseful",
-    "remorse": "remorseful", "ashamed": "ashamed", "shame": "ashamed",
-    "confused": "confused", "confusion": "confused",
-    "jealous": "jealous", "jealousy": "jealous", "envious": "envious",
-    "hopeful": "hopeful", "hope": "hopeful", "proud": "proud", "pride": "proud",
-    "disappointed": "disappointed", "disappointment": "disappointed",
-    "relieved": "relieved", "relief": "relieved",
-    "sadness": "sad", "grief": "grief", "grieving": "grief",
-}
-ERROR_PHRASES = {"credit balance is too low", "error", "api error", "rate limit",
-                 "i cannot", "i can't", "sorry", "unable to", "apologies"}
-
-def normalize(word):
-    w = word.strip().lower()
-    if ' ' in w: return None
-    w = re.sub(r'[^a-z_-]', '', w).replace('-', '_')
-    if len(w) < 2 or len(w) > 20: return None
-    return NORM_MAP.get(w, w)
-
-def parse_emotions(text):
-    text = str(text).strip().lower()
-    for ep in ERROR_PHRASES:
-        if ep in text: return []
-    return [w for w in [normalize(t) for t in text.split(",")] if w]
+# ── Normalization: import from build_ensemble to stay in sync ─────────────────
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_ensemble import NORM_MAP, normalize, parse_emotions
 
 # ── Ensemble (same logic as v3) ───────────────────────────────────────────────
 def build_local_ensemble(model_preds, weights, top_k=5):
@@ -132,8 +102,8 @@ def build_local_ensemble(model_preds, weights, top_k=5):
         tv = Counter()
         for row in df_tv["openset"]:
             for w in str(row).split(","):
-                w = w.strip().lower()
-                if w: tv[NORM_MAP.get(w, w)] += 1
+                w = normalize(w.strip())
+                if w: tv[w] += 1
     except Exception:
         tv = Counter()
 
@@ -151,7 +121,7 @@ def build_local_ensemble(model_preds, weights, top_k=5):
         if word_scores:
             results[name] = ",".join(sorted(word_scores, key=word_scores.__getitem__, reverse=True)[:top_k])
         else:
-            results[name] = "neutral"
+            results[name] = "calm"
     return results
 
 # ── Load holdout predictions ───────────────────────────────────────────────────

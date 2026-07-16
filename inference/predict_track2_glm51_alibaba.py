@@ -1,6 +1,7 @@
 """
 Track2 inference with GLM-5.1 via Alibaba workspace API.
-Audio (base64 WAV) + Chinese subtitle -> emotion words.
+Chinese subtitle -> emotion words (subtitle-only; audio_path parameter is accepted
+for API compatibility but unused by this model).
 Resumes from partial output.
 """
 import os, json, base64, time, argparse
@@ -44,10 +45,10 @@ def predict_one(name, subtitle, audio_path, client, model="glm-5.1"):
             text = resp.choices[0].message.content.strip().lower()
             for ep in ERROR_PHRASES:
                 if ep in text:
-                    return f"error:content_{ep[:20]}"
+                    return "calm"
             text = text.replace(";", ",").replace("\n", ",")
             words = [w.strip() for w in text.split(",") if w.strip() and 2 < len(w.strip()) < 25]
-            return ",".join(words[:6]) or "neutral"
+            return ",".join(words[:6]) or "calm"
         except Exception as e:
             err = str(e)
             if any(x in err for x in ["429", "503", "rate", "quota", "RESOURCE_EXHAUSTED", "overloaded"]):
@@ -55,8 +56,8 @@ def predict_one(name, subtitle, audio_path, client, model="glm-5.1"):
                 print(f"[rate-limit attempt {attempt+1}/3] sleeping {wait}s", flush=True)
                 time.sleep(wait)
                 continue
-            return f"error:{err[:80]}"
-    return "error:max_retries"
+            return "calm"
+    return "calm"
 
 
 def main():

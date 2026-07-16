@@ -2,7 +2,8 @@
 Full 20K inference with Gemma4-12B Unified (audio + text).
 Audio + Chinese subtitle -> emotion words.
 Resumes from partial output if killed or network disconnected.
-Run with: /data/qbao775/miniconda3/envs/gemma4unified/bin/python predict_track2_gemma4audio.py
+Run with: python inference/predict_track2_gemma4audio.py
+Set GEMMA4_MODEL_PATH env var to the local model path or HuggingFace model ID.
 """
 import os, json, argparse
 import numpy as np, pandas as pd, torch, soundfile as sf
@@ -113,6 +114,7 @@ def main():
                 if audio is not None:
                     user_text = f'Subtitle: "{subtitle[:300]}"\nEmotions:'
                     messages = [
+                        {"role": "system", "content": SYSTEM},
                         {"role": "user", "content": [
                             {"type": "audio", "audio": audio},
                             {"type": "text",  "text": user_text},
@@ -128,6 +130,7 @@ def main():
                 else:
                     user_text = f'Subtitle: "{subtitle[:300]}"\nEmotions:'
                     messages = [
+                        {"role": "system", "content": SYSTEM},
                         {"role": "user", "content": user_text},
                     ]
                     inputs = processor(

@@ -200,10 +200,7 @@ def main():
         optimizer.zero_grad()
         total_loss, n_loss = 0.0, 0
 
-        for i, ex in enumerate(tqdm(examples, desc=f"epoch {epoch+1}")):
-            if i < start_i:
-                continue
-
+        for i, ex in enumerate(tqdm(examples[start_i:], desc=f"epoch {epoch+1}"), start=start_i):
             audio = load_audio(ex["name"])
             if audio is None:
                 continue
@@ -218,7 +215,6 @@ def main():
                 n_loss += 1
             except Exception as e:
                 print(f"skip {ex['name']}: {e}", flush=True)
-                optimizer.zero_grad()
                 continue
 
             if (i + 1) % GRAD_ACCUM == 0:
@@ -239,10 +235,11 @@ def main():
                                "total": len(examples)}, f)
                 print(f"[checkpoint] saved {i+1}/{len(examples)} to {ckpt_dir}", flush=True)
 
-        # Final optimizer step
-        torch.nn.utils.clip_grad_norm_(thinker.parameters(), 1.0)
-        optimizer.step()
-        optimizer.zero_grad()
+        # Final optimizer step (only if there are un-flushed gradients)
+        if (len(examples) - start_i) % GRAD_ACCUM != 0:
+            torch.nn.utils.clip_grad_norm_(thinker.parameters(), 1.0)
+            optimizer.step()
+            optimizer.zero_grad()
         avg = total_loss / max(n_loss, 1)
         print(f"=== epoch {epoch+1} done, avg_loss={avg:.4f} ===", flush=True)
 

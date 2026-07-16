@@ -99,7 +99,7 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser()
     p.add_argument('--workers', type=int, default=8)
     p.add_argument('--model', type=str, default='gpt-5.5')
-    p.add_argument('--out_suffix', type=str, default='')
+    p.add_argument('--out_suffix', type=str, default='gpt55_video')
     p.add_argument('--no_resume', action='store_true')
     args = p.parse_args()
     run(args.workers, not args.no_resume, args.model, args.out_suffix)

@@ -146,8 +146,8 @@ def main():
     curious = words_flat.count("curious") / total_w
     calm    = words_flat.count("calm") / total_w
     print(f"Bias: anxious={anxious*100:.1f}% curious={curious*100:.1f}% calm={calm*100:.1f}%", flush=True)
-    if anxious > 0.15 or curious > 0.15:
-        print("BIAS FAIL! Aborting — not writing biased predictions to output.", flush=True)
+    if anxious > 0.15 or curious > 0.15 or calm > 0.90:
+        print(f"BIAS FAIL (anxious={anxious*100:.1f}% curious={curious*100:.1f}% calm={calm*100:.1f}%) — aborting.", flush=True)
         fout.close()
         return
 

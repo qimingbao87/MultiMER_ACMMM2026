@@ -16,7 +16,7 @@
     "lora_rank": 64,
     "lora_alpha": 128,
     "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
-    "learning_rate": 1e-4,
+    "learning_rate": 5e-5,
     "optimizer": "AdamW",
     "epochs_retained": [2, 3, 4, 5],
     "random_seed": 42
@@ -57,7 +57,7 @@
   },
 
   "norm_map_stats": {
-    "total_rules": 47,
+    "total_rules": 211,
     "key_rule": "neutral -> calm",
     "key_rule_gain_ew_f1": 1.12,
     "total_gain_ew_f1": 1.92
